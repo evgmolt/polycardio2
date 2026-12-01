@@ -545,7 +545,9 @@ namespace Polycardio2
             {
                 for (int i = 0; i < 8; i++)
                 {
-                    txtSoundStream.WriteLine(Data.SoundArray[MainIndex * 8 + i]);
+                    txtSoundStream.WriteLine(
+                        (((MainIndex - StartIndex) & (uint)(DataArrSize - 1)) * 8 + i).ToString() + "\t" +
+                        Data.SoundArray[MainIndex * 8 + i]);
                 }
             }
 
