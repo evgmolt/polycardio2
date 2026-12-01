@@ -43,7 +43,7 @@ namespace Polycardio2
             StartDelay = 10;
             for (int i = 0; i < ApexConstants.NumOfChannels; i++)
             {
-                VisibleGraphs[i] = true;
+                VisibleGraphs[i] = false;
             }
             ChannelsMaxSize = [60000, 60000, 5000, 5000, 60000, 60000, 60000, 60000, 4000, 5000, 5000 ];
 

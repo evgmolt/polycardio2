@@ -76,6 +76,11 @@ namespace Polycardio2
         {
             InitializeComponent();
             Cfg = ApexConfig.GetConfig();
+            Cfg.VisibleGraphs[(int)ChNames.chECG1] = true;
+            Cfg.VisibleGraphs[(int)ChNames.chSphigmo1] = true;
+            Cfg.VisibleGraphs[(int)ChNames.chSphigmo2] = true;
+            Cfg.VisibleGraphs[(int)ChNames.chSphigmo3] = true;
+            Cfg.VisibleGraphs[(int)ChNames.chSphigmo4] = true;
             GInfoArr = new GraphicsInfo[ApexConstants.NumOfChannels];
             AmpBarArr = new TrackBar[ApexConstants.NumOfAmpBars];
             AmpBarVals = new int[ApexConstants.NumOfAmpBars];

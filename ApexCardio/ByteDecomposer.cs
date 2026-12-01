@@ -581,26 +581,6 @@ namespace Polycardio2
                    $"{Data.SphigmoRightLegArray[index]}\t" +
                    $"{Data.ApexArray[index]}\t" +
                    $"{Data.PPGArray[index]}";
-
-/*                   // Выгрузка 8 последовательных отсчетов микрофона (ФКГ)
-                   $"{Data.SoundArray[soundIdx]}\t" +
-                   $"{Data.SoundArray[soundIdx + 1]}\t" +
-                   $"{Data.SoundArray[soundIdx + 2]}\t" +
-                   $"{Data.SoundArray[soundIdx + 3]}\t" +
-                   $"{Data.SoundArray[soundIdx + 4]}\t" +
-                   $"{Data.SoundArray[soundIdx + 5]}\t" +
-                   $"{Data.SoundArray[soundIdx + 6]}\t" +
-                   $"{Data.SoundArray[soundIdx + 7]}\t" +
-
-                   // Выгрузка данных артериального давления NIBP 1-4 (SYS, DIA, текущее Press)
-                   $"{Data.NIBP1_Syst}\t{Data.NIBP1_Diast}\t{Data.NIBP1_Press}\t" +
-                   $"{Data.NIBP2_Syst}\t{Data.NIBP2_Diast}\t{Data.NIBP2_Press}\t" +
-                   $"{Data.NIBP3_Syst}\t{Data.NIBP3_Diast}\t{Data.NIBP3_Press}\t" +
-                   $"{Data.NIBP4_Syst}\t{Data.NIBP4_Diast}\t{Data.NIBP4_Press}\t" +
-
-                   // Текущее полное состояние прибора (3-байтовое)
-                   $"{Data.DeviceStatus}";*/
         }
-
     }
 }
