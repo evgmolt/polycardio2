@@ -73,14 +73,15 @@ namespace Polycardio2
                 return new CaviMeasurementResult { Side = side };
 
             // 5. Анализируем каждый сердечный цикл (R-R интервал)
-            var delaysSeconds = new List<double>();
+            var delaysTbaMs = new List<double>(); // Tba: плечо -> лодыжка (мс)
+            var delaysTbMs = new List<double>();  // Tb: зубец R ЭКГ -> лодыжка (мс)
             int ppgWriteIdx = 0;
+
             for (int i = 0; i < rPeaks.Count - 1; i++)
             {
                 int cycleStart = rPeaks[i];
                 int cycleEnd = rPeaks[i + 1];
 
-                // Пропускаем слишком короткие (< 0.35с) или слишком длинные (> 2.0с) R-R интервалы (экстрасистолы/артефакты)
                 int rrSamples = cycleEnd - cycleStart;
                 if (rrSamples < 44 || rrSamples > 250)
                     continue;
@@ -88,36 +89,43 @@ namespace Polycardio2
                 double handFootIdx = FindSubsamplePulseFoot(handSmooth, cycleStart, cycleEnd);
                 double legFootIdx = FindSubsamplePulseFoot(legSmooth, cycleStart, cycleEnd);
 
-                Array.Clear(data.PPGRArray, 0, data.PPGRArray.Length);
                 if (handFootIdx > cycleStart && legFootIdx > handFootIdx)
                 {
-                    double deltaT = (legFootIdx - handFootIdx) / SamplingRateHz;
+                    double tbaMs = ((legFootIdx - handFootIdx) / SamplingRateHz) * 1000.0;
+                    double tbMs = ((legFootIdx - cycleStart) / SamplingRateHz) * 1000.0;
 
                     // Физиологически корректное окно задержки между плечом и лодыжкой: 30–250 мс
-                    if (deltaT >= 0.030 && deltaT <= 0.250)
+                    if (tbaMs >= 30.0 && tbaMs <= 250.0)
                     {
-                        delaysSeconds.Add(deltaT);
+                        delaysTbaMs.Add(tbaMs);
+                        delaysTbMs.Add(tbMs);
+
                         if (data.PPGRArray != null && ppgWriteIdx < data.PPGRArray.Length)
                         {
                             data.PPGRArray[ppgWriteIdx++] = (int)Math.Round(handFootIdx);
-//                            data.PPGRArray[ppgWriteIdx++] = (int)Math.Round(legFootIdx);
                         }
                     }
                 }
             }
 
-            if (delaysSeconds.Count == 0)
+            if (delaysTbaMs.Count == 0)
                 return new CaviMeasurementResult { Side = side };
 
-            // 6. Убираем выбросы (медианная фильтрация / отсечение крайних 10%) и считаем среднюю задержку
-            double cleanMeanDelay = CalculateTrimmedMean(delaysSeconds);
+            // 6. Убираем выбросы и считаем средние Tba и Tb (в миллисекундах)
+            double meanTbaMs = CalculateTrimmedMean(delaysTbaMs);
+            double meanTbMs = CalculateTrimmedMean(delaysTbMs);
 
-            // 7. Вычисляем эффективную длину пути L (в метрах) по росту пациента
-            // Формула Yamashina: L_arm = 0.2195 * H - 2.0734; L_ankle = 0.8129 * H + 12.328 (в см)
-            double distanceMeters = CalculateEffectivePathLengthMeters(patientHeightCm);
+            // 7. Расстояния La и Lb (в сантиметрах) по росту пациента H
+            double laCm = 0.8129 * patientHeightCm + 12.328;
+            double lbCm = 0.2195 * patientHeightCm - 2.0734;
+            double distanceMeters = (laCm - lbCm) / 100.0;
 
-            // 8. Скорость пульсовой волны (м/с) и итоговый индекс CAVI
-            double pwv = distanceMeters / (cleanMeanDelay + 0.045);
+            // 8. Вычисляем haPWV по вашей формуле: (La / (Tb + Tba)) * 10 (м/с)
+            double haPwv = (laCm / (meanTbMs + meanTbaMs)) * 10.0;
+
+            // 9. Скорость пульсовой волны (м/с) и итоговый индекс CAVI
+            double cleanMeanDelaySec = meanTbaMs / 1000.0;
+            double pwv = distanceMeters / (cleanMeanDelaySec + 0.045);
             double cavi = ComputeCaviFormula(syst, diast, pwv);
 
             return new CaviMeasurementResult
@@ -125,9 +133,12 @@ namespace Polycardio2
                 Side = side,
                 Cavi = Math.Round(cavi, 2),
                 PwvMetersPerSec = Math.Round(pwv, 2),
-                MeanDelayMs = Math.Round(cleanMeanDelay * 1000.0, 1),
-                ValidBeatsCount = delaysSeconds.Count
+                HaPwvMetersPerSec = Math.Round(haPwv, 2),
+                MeanDelayMs = Math.Round(meanTbaMs, 1),
+                MeanTbMs = Math.Round(meanTbMs, 1),
+                ValidBeatsCount = delaysTbaMs.Count
             };
+
         }
 
         /// <summary>

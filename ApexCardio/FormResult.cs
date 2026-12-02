@@ -57,7 +57,8 @@
             textBox.AppendText("\r\n");
             textBox.AppendText("CAVI : " + cavi.Cavi.ToString("F2") + "\r\n");
             textBox.AppendText("Pwv : " + cavi.PwvMetersPerSec.ToString("F2") + "\r\n");
-
+            textBox.AppendText("Pwv : " + cavi.PwvMetersPerSec.ToString("F2") + "\r\n");
+            textBox.AppendText("haPwv : " + cavi.HaPwvMetersPerSec.ToString("F2") + "\r\n");
         }
 
         private void butSave_Click(object sender, EventArgs e)
