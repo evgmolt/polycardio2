@@ -3,10 +3,11 @@
     public partial class FormResult : Form
     {
         string resultFileName;
-        public FormResult(RecordInfo ri, CaviMeasurementResult caviLeft, CaviMeasurementResult caviRight)
+        public FormResult(ApexConfig cfg, RecordInfo ri, CaviMeasurementResult caviLeft, CaviMeasurementResult caviRight)
         {
             InitializeComponent();
-            resultFileName = Path.GetFileNameWithoutExtension(ri.FileName) + "_result.txt";
+            string fileName = Path.GetFileNameWithoutExtension(ri.FileName) + "_result.txt";
+            resultFileName = Path.Combine(cfg.DataDir, fileName);
             tbInfo.AppendText("Data file : " + ri.FileName + "\r\n");
             tbInfo.AppendText("Result file : " + resultFileName + "\r\n");
             tbInfo.AppendText("Sex : " + ri.Data.Sex.ToString() + "\r\n");

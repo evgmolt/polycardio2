@@ -20,6 +20,7 @@ namespace Polycardio2
         GraphicsInfo[] GInfoArr;
         TrackBar[] AmpBarArr;
         int[] AmpBarVals;
+        public int[] ChannelsMaxSize = [50000, 50000, 10000, 10000, 25000, 25000, 25000, 25000, 5000, 20000, 2000];
         private enum _ampBarNames
         {
             a_ecg,
@@ -236,6 +237,7 @@ namespace Polycardio2
             if (decomposer.LineCounter > (Cfg.RecordLength * DataProcessing.SamplingFrequency))
             {
                 StopRecord();
+                ResetSphigmo();
                 return;
             }
             pbRecordProgress.Value = decomposer.LineCounter;
@@ -588,47 +590,47 @@ namespace Polycardio2
 
         private void bufferedPanel0_Paint(object sender, PaintEventArgs e)
         {
-            buffPanel_Paint(DataA.ECG1ViewArray, null, GInfoArr[0].BufPanel, ChannelsScaleY[(int)_ampBarNames.a_ecg], Cfg.ChannelsMaxSize[0], e);
+            buffPanel_Paint(DataA.ECG1ViewArray, null, GInfoArr[0].BufPanel, ChannelsScaleY[(int)_ampBarNames.a_ecg], ChannelsMaxSize[0], e);
         }
         private void bufferedPanel1_Paint(object sender, PaintEventArgs e)
         {
-            buffPanel_Paint(DataA.ECG2ViewArray, null, GInfoArr[1].BufPanel, ChannelsScaleY[(int)_ampBarNames.a_ecg], Cfg.ChannelsMaxSize[1], e);
+            buffPanel_Paint(DataA.ECG2ViewArray, null, GInfoArr[1].BufPanel, ChannelsScaleY[(int)_ampBarNames.a_ecg], ChannelsMaxSize[1], e);
         }
         private void bufferedPanel2_Paint(object sender, PaintEventArgs e)
         {
-            buffPanel_Paint(DataA.Reo1ViewArray, null, GInfoArr[2].BufPanel, ChannelsScaleY[(int)_ampBarNames.a_reo], Cfg.ChannelsMaxSize[2], e);
+            buffPanel_Paint(DataA.Reo1ViewArray, null, GInfoArr[2].BufPanel, ChannelsScaleY[(int)_ampBarNames.a_reo], ChannelsMaxSize[2], e);
         }
         private void bufferedPanel3_Paint(object sender, PaintEventArgs e)
         {
-            buffPanel_Paint(DataA.Reo2ViewArray, null, GInfoArr[3].BufPanel, ChannelsScaleY[(int)_ampBarNames.a_reo], Cfg.ChannelsMaxSize[3], e);
+            buffPanel_Paint(DataA.Reo2ViewArray, null, GInfoArr[3].BufPanel, ChannelsScaleY[(int)_ampBarNames.a_reo], ChannelsMaxSize[3], e);
         }
         private void bufferedPanel4_Paint(object sender, PaintEventArgs e)
         {
-            buffPanel_Paint(DataA.SphigmoLeftHandViewArray, null, GInfoArr[4].BufPanel, ChannelsScaleY[(int)_ampBarNames.a_sphig12], Cfg.ChannelsMaxSize[4], e);
+            buffPanel_Paint(DataA.SphigmoLeftHandViewArray, null, GInfoArr[4].BufPanel, ChannelsScaleY[(int)_ampBarNames.a_sphig12], ChannelsMaxSize[4], e);
         }
         private void bufferedPanel5_Paint(object sender, PaintEventArgs e)
         {
-            buffPanel_Paint(DataA.SphigmoLeftLegViewArray, null, GInfoArr[5].BufPanel, ChannelsScaleY[(int)_ampBarNames.a_sphig12], Cfg.ChannelsMaxSize[5], e);
+            buffPanel_Paint(DataA.SphigmoLeftLegViewArray, null, GInfoArr[5].BufPanel, ChannelsScaleY[(int)_ampBarNames.a_sphig12], ChannelsMaxSize[5], e);
         }
         private void bufferedPanel6_Paint(object sender, PaintEventArgs e)
         {
-            buffPanel_Paint(DataA.SphigmoRightHandViewArray, null, GInfoArr[6].BufPanel, ChannelsScaleY[(int)_ampBarNames.a_sphig34], Cfg.ChannelsMaxSize[4], e);
+            buffPanel_Paint(DataA.SphigmoRightHandViewArray, null, GInfoArr[6].BufPanel, ChannelsScaleY[(int)_ampBarNames.a_sphig34], ChannelsMaxSize[4], e);
         }
         private void bufferedPanel7_Paint(object sender, PaintEventArgs e)
         {
-            buffPanel_Paint(DataA.SphigmoRightLegViewArray, null, GInfoArr[7].BufPanel, ChannelsScaleY[(int)_ampBarNames.a_sphig34], Cfg.ChannelsMaxSize[5], e);
+            buffPanel_Paint(DataA.SphigmoRightLegViewArray, null, GInfoArr[7].BufPanel, ChannelsScaleY[(int)_ampBarNames.a_sphig34], ChannelsMaxSize    [5], e);
         }
         private void bufferedPanel8_Paint(object sender, PaintEventArgs e)
         {
-            buffPanel_Paint(DataA.ApexViewArray, null, GInfoArr[8].BufPanel, ChannelsScaleY[(int)_ampBarNames.a_apex], Cfg.ChannelsMaxSize[6], e);
+            buffPanel_Paint(DataA.ApexViewArray, null, GInfoArr[8].BufPanel, ChannelsScaleY[(int)_ampBarNames.a_apex], ChannelsMaxSize[6], e);
         }
         private void bufferedPanel9_Paint(object sender, PaintEventArgs e)
         {
-            buffPanel_Paint(DataA.PPGViewArray, null, GInfoArr[9].BufPanel, ChannelsScaleY[(int)_ampBarNames.a_ppg], Cfg.ChannelsMaxSize[7], e);
+            buffPanel_Paint(DataA.PPGViewArray, null, GInfoArr[9].BufPanel, ChannelsScaleY[(int)_ampBarNames.a_ppg], ChannelsMaxSize[7], e);
         }
         private void bufferedPanel10_Paint(object sender, PaintEventArgs e)
         {
-            buffPanel_Paint(DataA.SoundViewArray, null, GInfoArr[10].BufPanel, ChannelsScaleY[(int)_ampBarNames.a_sound], Cfg.ChannelsMaxSize[7], e);
+            buffPanel_Paint(DataA.SoundViewArray, null, GInfoArr[10].BufPanel, ChannelsScaleY[(int)_ampBarNames.a_sound], ChannelsMaxSize[7], e);
         }
 
 
@@ -857,10 +859,18 @@ namespace Polycardio2
             hScrollBar1.Visible = hScrollBar1.Maximum > hScrollBar1.Width;
         }
 
+        private void ResetSphigmo()
+        {
+            USBPort.WriteByte(ApexConstants.cmdStopSfig1);
+            USBPort.WriteByte(ApexConstants.cmdStopSfig2);
+            USBPort.WriteByte(ApexConstants.cmdStopSfig3);
+            USBPort.WriteByte(ApexConstants.cmdStopSfig4);
+        }
         private void StopRecord()
         {
             
             V.ResetVisirs();
+            ResetSphigmo();
             USBPort.WriteByte(ApexConstants.cmdStreamOff);
             CurrentRecordInfo.Data.Length = DataA.RInd;
             pbRecordProgress.Visible = false;
@@ -1153,7 +1163,7 @@ namespace Polycardio2
                 BodySide.Right,
                 ri.Data.Height,
                 ri.Data.Length);
-            using (FormResult fr = new FormResult(ri, leftCavi, rightCavi))
+            using (FormResult fr = new FormResult(Cfg, ri, leftCavi, rightCavi))
             {
                 fr.ShowDialog();
             }
@@ -1179,8 +1189,8 @@ namespace Polycardio2
             {
                 r2 = DataProcessing.GetRange(DataA.ECG2ViewArray, size);
             }
-            Cfg.ChannelsMaxSize[0] = (int)(coeff * Math.Max(r1, r2));
-            Cfg.ChannelsMaxSize[1] = (int)(coeff * Math.Max(r1, r2));
+            ChannelsMaxSize[0] = (int)(coeff * Math.Max(r1, r2));
+            ChannelsMaxSize[1] = (int)(coeff * Math.Max(r1, r2));
             r1 = 0;
             r2 = 0;
             r1 = DataProcessing.GetRange(DataA.Reo1ViewArray, size);
@@ -1188,16 +1198,16 @@ namespace Polycardio2
             {
                 r2 = DataProcessing.GetRange(DataA.Reo2ViewArray, size);
             }
-            Cfg.ChannelsMaxSize[2] = (int)(coeff * Math.Max(r1, r2));
-            Cfg.ChannelsMaxSize[3] = (int)(coeff * Math.Max(r1, r2));
+            ChannelsMaxSize[2] = (int)(coeff * Math.Max(r1, r2));
+            ChannelsMaxSize[3] = (int)(coeff * Math.Max(r1, r2));
             r1 = DataProcessing.GetRange(DataA.SphigmoLeftHandViewArray, size);
             if (GInfoArr[5].Visible)
             {
                 r2 = DataProcessing.GetRange(DataA.SphigmoLeftLegViewArray, size);
             }
-            Cfg.ChannelsMaxSize[4] = (int)(coeff * Math.Max(r1, r2));
-            Cfg.ChannelsMaxSize[5] = (int)(coeff * Math.Max(r1, r2));
-            Cfg.ChannelsMaxSize[6] = (int)(DataProcessing.GetRange(DataA.ApexViewArray, size) * coeff);
+            ChannelsMaxSize[4] = (int)(coeff * Math.Max(r1, r2));
+            ChannelsMaxSize[5] = (int)(coeff * Math.Max(r1, r2));
+            ChannelsMaxSize[6] = (int)(DataProcessing.GetRange(DataA.ApexViewArray, size) * coeff);
         }
 
         private void butStopFlow_Click(object sender, EventArgs e)

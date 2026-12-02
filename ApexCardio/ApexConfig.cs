@@ -23,7 +23,6 @@ namespace Polycardio2
         public bool FilterOn { get; set; }
         public int StartDelay { get; set; }
         public bool[] VisibleGraphs { get; set; }
-        public int[] ChannelsMaxSize {  get; set; }
 
         public ApexConfig()
         {
@@ -45,8 +44,6 @@ namespace Polycardio2
             {
                 VisibleGraphs[i] = false;
             }
-            ChannelsMaxSize = [60000, 60000, 5000, 5000, 60000, 60000, 60000, 60000, 4000, 5000, 5000 ];
-
         }
 
         public static ApexConfig GetConfig()
@@ -72,8 +69,13 @@ namespace Polycardio2
 
     public static void SaveConfig(ApexConfig cfg)
     {
-        // Использование конструкции 'using' автоматически закроет и очистит sw и writer
-        using (StreamWriter sw = new StreamWriter(ApexConstants.ConfigFileName))
+/*            for (int i = 0; i < cfg._defChannelsMaxSize.Length; i++)
+            {
+                cfg.ChannelsMaxSize[i] = cfg._defChannelsMaxSize[i];
+            }*/
+
+            // Использование конструкции 'using' автоматически закроет и очистит sw и writer
+            using (StreamWriter sw = new StreamWriter(ApexConstants.ConfigFileName))
         using (JsonWriter writer = new JsonTextWriter(sw))
         {
             // Включаем красивое форматирование (отступы и переносы строк)
