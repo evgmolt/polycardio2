@@ -640,7 +640,7 @@
             butBPmeas4.Name = "butBPmeas4";
             butBPmeas4.Size = new Size(88, 27);
             butBPmeas4.TabIndex = 35;
-            butBPmeas4.Text = "Start ABP 2";
+            butBPmeas4.Text = "Start ABP 4";
             butBPmeas4.UseVisualStyleBackColor = true;
             butBPmeas4.Click += butBPmeas4_Click;
             // 
