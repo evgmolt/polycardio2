@@ -249,12 +249,6 @@ namespace Polycardio2
             ProcessData(Data.SphigmoRightLegArray, Data.SphigmoRightLegViewArray, size, f, Filter.coeff14);
             ProcessData(Data.ApexArray, Data.ApexViewArray, size, f, Filter.coeff14);
             ProcessData(Data.PPGArray, Data.PPGViewArray, size, f, Filter.coeff14);
-            ProcessSoundData(Data.SoundArray, Data.SoundViewMaxArray, Data.SoundViewMinArray, size);
-        }
-
-        private void ProcessSoundData(int[] soundArray, int[] soundViewMaxArray, int[] soundViewMinArray, int size)
-        {
-            throw new NotImplementedException();
         }
 
 

@@ -1114,7 +1114,10 @@ namespace Polycardio2
                     timerRead.Enabled = false;
 
                     CurrentFile = Path.GetFileName(openFileDialog1.FileName);
-                    
+                    string currentSoundFile = Cfg.DataDir + 
+                        Path.GetFileNameWithoutExtension(CurrentFile) +
+                        "_sound.txt";
+
 
                     string[] lines = File.ReadAllLines(openFileDialog1.FileName);
                     int size = lines.Count() - ApexConstants.HeaderSize;
@@ -1128,6 +1131,7 @@ namespace Polycardio2
                     DataA = new DataArrays(size + 1000);
                     decomposer = DataProcessing.ParseData(lines, DataA, ApexConstants.HeaderSize);
                     decomposer.CountViewArrays(lines.Length - ApexConstants.HeaderSize, Cfg.FilterOn);
+                    LoadSoundData(currentSoundFile);
                     SetScale(size);
                     var ri = new RecordInfo(Cfg, CurrentFile, lines);
                     ri.Data.Length = size;
@@ -1144,9 +1148,54 @@ namespace Polycardio2
                     ProcessCavi(ri);
                 }
             }
-
         }
-        
+        /// <summary>
+        /// Читает звуковой файл без заголовка формата "время_или_индекс\tзначение",
+        /// заполняет SoundArray по порядку и рассчитывает min/max для графика.
+        /// </summary>
+        public void LoadSoundData(string soundFilePath)
+        {
+            int sampleIdx = 0;
+
+            foreach (string line in File.ReadLines(soundFilePath))
+            {
+                if (string.IsNullOrWhiteSpace(line))
+                    continue;
+
+                string[] parts = line.Split('\t');
+                // Пропускаем parts[0] и берём значение звука из второй колонки (parts[1])
+                if (parts.Length >= 2 && int.TryParse(parts[1], out int soundValue))
+                {
+                    DataA.SoundArray[sampleIdx] = soundValue;
+
+                    
+
+                    sampleIdx++;
+                }
+            }
+
+            // Пересчитываем min/max по блокам из 8 отсчётов для отображения на графике
+            int blocksCount = sampleIdx / 8;
+            for (int block = 0; block < blocksCount; block++)
+            {
+                int max = int.MinValue;
+                int min = int.MaxValue;
+
+                for (int j = 0; j < 8; j++)
+                {
+                    int val = DataA.SoundArray[block * 8 + j];
+                    if (val > max) max = val;
+                    if (val < min) min = val;
+                }
+
+                if (DataA.SoundViewMaxArray != null && block < DataA.SoundViewMaxArray.Length)
+                    DataA.SoundViewMaxArray[block] = max;
+
+                if (DataA.SoundViewMinArray != null && block < DataA.SoundViewMinArray.Length)
+                    DataA.SoundViewMinArray[block] = min;
+            }
+        }
+
         private void ProcessCavi(RecordInfo ri)
         {
             DataProcessing.DetectECG(DataA, decomposer.MainIndex);
