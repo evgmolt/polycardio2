@@ -471,7 +471,7 @@ namespace Polycardio2
                         else
                         {
                             mphTmp |= (short)(currentByte << 8);
-                            int soundIdx = (int)(MainIndex * 8 + sampleIndex);
+                            uint soundIdx = (MainIndex * 8 + (uint)sampleIndex) & (uint)(DataArrSize * 8 - 1);
                             Data.SoundArray[soundIdx] = (short)mphTmp;
                             byteNum++;
                         }
@@ -533,7 +533,8 @@ namespace Polycardio2
 
                 for (int i = 0; i < 8; i++)
                 {
-                    int soundValue = Data.SoundArray[MainIndex * 8 + i];
+                    uint soundIndex = (MainIndex * 8 + (uint)i) & (uint)(DataArrSize * 8 - 1);
+                    int soundValue = Data.SoundArray[soundIndex];
                     max = Math.Max(max, soundValue);
                     min = Math.Min(min, soundValue);
                     txtSoundStream.WriteLine(

@@ -530,8 +530,6 @@ namespace Polycardio2
                 }
             }
         }
-
-
         private void buffPanel_Paint(int[] data, int[] derivdata, Control panel, double ScaleY, int MaxSize, PaintEventArgs e)
         {
             //            if (decomposer.MainIndex < 2 & !ViewMode) return;
@@ -560,32 +558,6 @@ namespace Polycardio2
                 e.Graphics.DrawCurve(penD, DerivArray, tension);
                 penD.Dispose();
             }
-
-            var pen1 = new Pen(Color.Blue, 1);
-            if (V.Visir1.Visible)
-                e.Graphics.DrawLine(pen1, V.Visir1.X - ViewShift, R0.Top, V.Visir1.X - ViewShift, R0.Height);
-            if (V.Visir2.Visible)
-                e.Graphics.DrawLine(pen1, V.Visir2.X - ViewShift, R0.Top, V.Visir2.X - ViewShift, R0.Height);
-            pen1.Dispose();
-
-            if (data == DataA.ECG1ViewArray)
-            {
-                var penR = new Pen(Color.Green, 1);
-                for (int i = 0; i < DataA.RInd; i++)
-                {
-                    e.Graphics.DrawLine(penR, DataA.RArray[i] - ViewShift, R0.Top, DataA.RArray[i] - ViewShift, R0.Height);
-                }
-                penR.Dispose();
-            }
-/*            if (data == DataA.SphigmoLeftHandViewArray)
-            {
-                var penR = new Pen(Color.Blue, 1);
-                for (int i = 0; i < DataA.RInd; i++)
-                {
-                    e.Graphics.DrawLine(penR, DataA.PPGRArray[i] - ViewShift, R0.Top, DataA.PPGRArray[i] - ViewShift, R0.Height);
-                }
-                penR.Dispose();
-            }*/
         }
 
         private void bufferedPanel0_Paint(object sender, PaintEventArgs e)
@@ -630,8 +602,7 @@ namespace Polycardio2
         }
         private void bufferedPanel10_Paint(object sender, PaintEventArgs e)
         {
-            buffPanel_Paint(DataA.SoundViewMaxArray, null, GInfoArr[10].BufPanel, ChannelsScaleY[(int)_ampBarNames.a_sound], ChannelsMaxSize[7], e);
-            buffPanel_Paint(DataA.SoundViewMinArray, null, GInfoArr[10].BufPanel, ChannelsScaleY[(int)_ampBarNames.a_sound], ChannelsMaxSize[7], e);
+            buffPanel_Paint(DataA.SoundViewMaxArray, DataA.SoundViewMinArray, GInfoArr[10].BufPanel, ChannelsScaleY[(int)_ampBarNames.a_sound], ChannelsMaxSize[7], e);
         }
 
 
@@ -811,8 +782,7 @@ namespace Polycardio2
             //            string fname = String.Concat(Cfg.DataDir.ToString(), CurrentFile, ApexConstants.DataFileExtension);
             //            filestream = new FileStream(fname, FileMode.Create);
             textWriter = new StreamWriter(Cfg.DataDir.ToString() + ApexConstants.TmpTextFile);
-            string sf = Path.GetFileName(CurrentRecordInfo.FileName);
-            textSoundWriter = new StreamWriter(Cfg.DataDir + sf + "_sound.txt");
+            textSoundWriter = new StreamWriter(GetSoundFileName(CurrentRecordInfo.FileName));
             decomposer.TotalBytes = 0;
             decomposer.LineCounter = 0;
             decomposer.DecomposeLineEvent += NewLineReceived;
@@ -1095,7 +1065,12 @@ namespace Polycardio2
         }
 
 
-
+        private string GetSoundFileName(string mainFileName)
+        {
+            return Cfg.DataDir +
+                   Path.GetFileNameWithoutExtension(CurrentFile) +
+                   "_sound.snd";
+        }
 
         private void butOpenFile_Click(object sender, EventArgs e)
         {
@@ -1114,10 +1089,6 @@ namespace Polycardio2
                     timerRead.Enabled = false;
 
                     CurrentFile = Path.GetFileName(openFileDialog1.FileName);
-                    string currentSoundFile = Cfg.DataDir + 
-                        Path.GetFileNameWithoutExtension(CurrentFile) +
-                        "_sound.txt";
-
 
                     string[] lines = File.ReadAllLines(openFileDialog1.FileName);
                     int size = lines.Count() - ApexConstants.HeaderSize;
@@ -1131,7 +1102,14 @@ namespace Polycardio2
                     DataA = new DataArrays(size + 1000);
                     decomposer = DataProcessing.ParseData(lines, DataA, ApexConstants.HeaderSize);
                     decomposer.CountViewArrays(lines.Length - ApexConstants.HeaderSize, Cfg.FilterOn);
-                    LoadSoundData(currentSoundFile);
+                    try
+                    {
+                        LoadSoundData(GetSoundFileName(CurrentFile));
+                    }
+                    catch (Exception)
+                    {
+                        MessageBox.Show("Error reading sound file " + GetSoundFileName(CurrentFile));
+                    }
                     SetScale(size);
                     var ri = new RecordInfo(Cfg, CurrentFile, lines);
                     ri.Data.Length = size;
