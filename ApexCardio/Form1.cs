@@ -630,7 +630,8 @@ namespace Polycardio2
         }
         private void bufferedPanel10_Paint(object sender, PaintEventArgs e)
         {
-            buffPanel_Paint(DataA.SoundViewArray, null, GInfoArr[10].BufPanel, ChannelsScaleY[(int)_ampBarNames.a_sound], ChannelsMaxSize[7], e);
+            buffPanel_Paint(DataA.SoundViewMaxArray, null, GInfoArr[10].BufPanel, ChannelsScaleY[(int)_ampBarNames.a_sound], ChannelsMaxSize[7], e);
+            buffPanel_Paint(DataA.SoundViewMinArray, null, GInfoArr[10].BufPanel, ChannelsScaleY[(int)_ampBarNames.a_sound], ChannelsMaxSize[7], e);
         }
 
 

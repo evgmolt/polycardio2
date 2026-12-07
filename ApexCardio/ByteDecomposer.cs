@@ -32,10 +32,9 @@ namespace Polycardio2
         public int[] SphigmoRightLegViewArray;
         public int[] ApexViewArray;
         public int[] PPGViewArray;
-        public int[] SoundViewArray;
+        public int[] SoundViewMaxArray;
+        public int[] SoundViewMinArray;
 
-        public List<int[]> ViewList;
-        
         private const int RRMaxNum = 1000;
         public int[] RArray;
         public int[] PPGRArray;
@@ -83,20 +82,8 @@ namespace Polycardio2
             SphigmoRightLegViewArray = new int[size];
             ApexViewArray = new int[size];
             PPGViewArray = new int[size];
-            SoundViewArray = new int[size * 8];
-
-            ViewList = new List<int[]>();
-            ViewList.Add(ECG1ViewArray);
-            ViewList.Add(ECG2ViewArray);
-            ViewList.Add(Reo1ViewArray);
-            ViewList.Add(Reo2ViewArray);
-            ViewList.Add(SphigmoLeftHandViewArray);
-            ViewList.Add(SphigmoLeftLegViewArray);
-            ViewList.Add(SphigmoRightHandViewArray);
-            ViewList.Add(SphigmoRightLegViewArray);
-            ViewList.Add(ApexViewArray);
-            ViewList.Add(PPGViewArray);
-            ViewList.Add(SoundViewArray);
+            SoundViewMaxArray = new int[size];
+            SoundViewMinArray = new int[size];
 
             RArray = new int[RRMaxNum];
             PPGRArray = new int[RRMaxNum];
@@ -262,7 +249,12 @@ namespace Polycardio2
             ProcessData(Data.SphigmoRightLegArray, Data.SphigmoRightLegViewArray, size, f, Filter.coeff14);
             ProcessData(Data.ApexArray, Data.ApexViewArray, size, f, Filter.coeff14);
             ProcessData(Data.PPGArray, Data.PPGViewArray, size, f, Filter.coeff14);
-            ProcessData(Data.SoundArray, Data.SoundViewArray, size, f, Filter.coeff14);
+            ProcessSoundData(Data.SoundArray, Data.SoundViewMaxArray, Data.SoundViewMinArray, size);
+        }
+
+        private void ProcessSoundData(int[] soundArray, int[] soundViewMaxArray, int[] soundViewMinArray, int size)
+        {
+            throw new NotImplementedException();
         }
 
 
@@ -487,7 +479,6 @@ namespace Polycardio2
                             mphTmp |= (short)(currentByte << 8);
                             int soundIdx = (int)(MainIndex * 8 + sampleIndex);
                             Data.SoundArray[soundIdx] = (short)mphTmp;
-                            Data.SoundViewArray[soundIdx] = mphTmp; // Базовое копирование во View
                             byteNum++;
                         }
 
@@ -543,12 +534,20 @@ namespace Polycardio2
             }
             if (RecordStarted && txtSoundStream != null)
             {
+                int max = int.MinValue;
+                int min = int.MaxValue;
+
                 for (int i = 0; i < 8; i++)
                 {
+                    int soundValue = Data.SoundArray[MainIndex * 8 + i];
+                    max = Math.Max(max, soundValue);
+                    min = Math.Min(min, soundValue);
                     txtSoundStream.WriteLine(
                         (((MainIndex - StartIndex) & (uint)(DataArrSize - 1)) * 8 + i).ToString() + "\t" +
-                        Data.SoundArray[MainIndex * 8 + i]);
+                        soundValue);
                 }
+                Data.SoundViewMaxArray[MainIndex] = max;
+                Data.SoundViewMinArray[MainIndex] = min;
             }
 
 
