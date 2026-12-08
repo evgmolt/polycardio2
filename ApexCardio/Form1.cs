@@ -1100,7 +1100,16 @@ namespace Polycardio2
                     
 
                     DataA = new DataArrays(size + 1000);
-                    decomposer = DataProcessing.ParseData(lines, DataA, ApexConstants.HeaderSize);
+                    try
+                    {
+                        decomposer = DataProcessing.ParseData(lines, DataA, ApexConstants.HeaderSize);
+                    }
+                    catch (Exception)
+                    {
+
+                        MessageBox.Show("Error reading file " + openFileDialog1.FileName);
+                        return;
+                    }
                     decomposer.CountViewArrays(lines.Length - ApexConstants.HeaderSize, Cfg.FilterOn);
                     try
                     {

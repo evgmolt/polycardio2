@@ -72,6 +72,7 @@
             File.AppendAllText(resultFileName, ("\r\n"));
             File.AppendAllText(resultFileName, tbResultLeft.Text);
             File.AppendAllText(resultFileName, ("\r\n"));
+            File.AppendAllText(resultFileName, ("\r\n"));
             File.AppendAllText(resultFileName, tbResultRight.Text);
         }
     }
