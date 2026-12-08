@@ -55,10 +55,14 @@
         {
             textBox.AppendText(title + "\r\n");
             textBox.AppendText("\r\n");
-            textBox.AppendText("CAVI : " + cavi.Cavi.ToString("F2") + "\r\n");
-            textBox.AppendText("Pwv : " + cavi.PwvMetersPerSec.ToString("F2") + "\r\n");
-            textBox.AppendText("Pwv : " + cavi.PwvMetersPerSec.ToString("F2") + "\r\n");
-            textBox.AppendText("haPwv : " + cavi.HaPwvMetersPerSec.ToString("F2") + "\r\n");
+            textBox.AppendText("CAVI-R : " + cavi.CaviR.ToString("F2") + "\r\n");
+            textBox.AppendText("haβ-R : " + cavi.HaBetaR.ToString("F2") + "\r\n");
+            textBox.AppendText("haPWV-R : " + cavi.HaPwvR.ToString("F2") + "\r\n");
+            textBox.AppendText("\r\n");
+            textBox.AppendText("CAVI-T : " + cavi.CaviT.ToString("F2") + "\r\n");
+            textBox.AppendText("haβ-T : " + cavi.HaBetaT.ToString("F2") + "\r\n");
+            textBox.AppendText("haPWV-T : " + cavi.HaPwvT.ToString("F2") + "\r\n");
+            textBox.AppendText("\r\n");
         }
 
         private void butSave_Click(object sender, EventArgs e)

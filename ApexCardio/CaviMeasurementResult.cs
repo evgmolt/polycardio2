@@ -9,12 +9,23 @@ namespace Polycardio2
     public class CaviMeasurementResult
     {
         public BodySide Side { get; set; }
-        public double Cavi { get; set; }
-        public double PwvMetersPerSec { get; set; }
-        public double HaPwvMetersPerSec { get; set; } // Сердечно-лодыжечная СПВ (haPWV, м/с)
-        public double MeanDelayMs { get; set; }       // Tba (мс)
-        public double MeanTbMs { get; set; }          // Tb (мс)
+
+        // Основные показатели по зубцу R (haPWV-R и CAVI-R)
+        public double HaPwvR { get; set; }
+        public double HaBetaR { get; set; }
+        public double CaviR { get; set; }
+
+        // Основные показатели по зубцу T (haPWV-T и CAVI-T)
+        public double HaPwvT { get; set; }
+        public double HaBetaT { get; set; }
+        public double CaviT { get; set; }
+
+        // Вспомогательные временные параметры (мс)
+        public double MeanTbaMs { get; set; }
+        public double MeanTpRMs { get; set; }
+        public double MeanTpTMs { get; set; }
+
         public int ValidBeatsCount { get; set; }
-        public bool IsValid => ValidBeatsCount > 0 && !double.IsNaN(Cavi);
+        public bool IsValid => ValidBeatsCount > 0 && (CaviR > 0 || CaviT > 0);
     }
 }
