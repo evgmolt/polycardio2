@@ -10,6 +10,10 @@ namespace Polycardio2
     {
         public BodySide Side { get; set; }
 
+        // Плече-лодыжечная скорость пульсовой волны (baPWV, м/с)
+        public double BaPwv { get; set; }
+
+
         // Основные показатели по зубцу R (haPWV-R и CAVI-R)
         public double HaPwvR { get; set; }
         public double HaBetaR { get; set; }

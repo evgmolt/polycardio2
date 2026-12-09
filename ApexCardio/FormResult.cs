@@ -54,6 +54,7 @@
         private void AddCaviToTextBox(TextBox textBox, string title, CaviMeasurementResult cavi)
         {
             textBox.AppendText(title + "\r\n");
+            textBox.AppendText("_____________\r\n");
             textBox.AppendText("\r\n");
             textBox.AppendText("CAVI-R : " + cavi.CaviR.ToString("F2") + "\r\n");
             textBox.AppendText("haβ-R : " + cavi.HaBetaR.ToString("F2") + "\r\n");
@@ -63,6 +64,7 @@
             textBox.AppendText("haβ-T : " + cavi.HaBetaT.ToString("F2") + "\r\n");
             textBox.AppendText("haPWV-T : " + cavi.HaPwvT.ToString("F2") + "\r\n");
             textBox.AppendText("\r\n");
+            textBox.AppendText("baPWV : " + cavi.BaPwv.ToString("F2") + "\r\n");
         }
 
         private void butSave_Click(object sender, EventArgs e)

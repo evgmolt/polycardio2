@@ -143,10 +143,14 @@ namespace Polycardio2
             double meanTpRMs = tpRListMs.Count > 0 ? CalculateTrimmedMean(tpRListMs) : 0;
             double meanTpTMs = tpTListMs.Count > 0 ? CalculateTrimmedMean(tpTListMs) : 0;
 
-            // 7. Расстояние от сердца до лодыжки La (см)
+            // 7. Расстояния от сердца до лодыжки La и до плеча Lb (в сантиметрах)
             double laCm = 0.8129 * patientHeightCm + 12.328;
+            double lbCm = 0.2195 * patientHeightCm - 2.0734;
 
-            // 8. Расчёт haPWV-R, CAVI-R и haPWV-T, CAVI-T
+            // 8. Расчёт baPWV = ((La - Lb) / Δt) * 10 (перевод см/мс в м/с)
+            double baPwv = ((laCm - lbCm) / meanTbaMs) * 10.0;
+
+            // 9. Расчёт haPWV-R, CAVI-R и haPWV-T, CAVI-T
             double haPwvR = meanTpRMs > 0 ? (laCm / (meanTpRMs + meanTbaMs)) * 10.0 : 0;
             var (caviR, haBetaR) = haPwvR > 0 ? ComputeCaviFormula(syst, diast, haPwvR) : (0, 0);
 
@@ -156,6 +160,7 @@ namespace Polycardio2
             return new CaviMeasurementResult
             {
                 Side = side,
+                BaPwv = Math.Round(baPwv, 2),
                 HaPwvR = Math.Round(haPwvR, 2),
                 HaBetaR = Math.Round(haBetaR, 2),
                 CaviR = Math.Round(caviR, 2),
