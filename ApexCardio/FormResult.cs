@@ -65,6 +65,7 @@
             textBox.AppendText("haPWV-T : " + cavi.HaPwvT.ToString("F2") + "\r\n");
             textBox.AppendText("\r\n");
             textBox.AppendText("baPWV : " + cavi.BaPwv.ToString("F2") + "\r\n");
+            textBox.AppendText("\r\n");
         }
 
         private void butSave_Click(object sender, EventArgs e)
